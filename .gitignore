@@ -1,0 +1,4 @@
+archivio_server.db
+venv/
+__pycache__/
+.pytest_cache/
