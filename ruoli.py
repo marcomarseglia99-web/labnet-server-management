@@ -57,7 +57,7 @@ def modifica_ruolo(id: int, nome: str) -> None:
         raise ValueError("Ruolo non trovato.")
 
     # Protezione dei ruoli principali
-    if ruolo[0][0] in ("admin", "user", "tecnico"):
+    if ruolo[0][0] in ("admin", "user", "tecnico", "sysadmin", "netadmin", "soc_analyst"):
         connessione.close()
         raise ValueError("Non puoi modificare un ruolo principale.")
 
@@ -93,7 +93,7 @@ def elimina_ruolo(id: int) -> None:
         raise ValueError("Ruolo non trovato.")
 
     # Protezione dei ruoli principali
-    if ruolo[0][0] in ("admin", "user", "tecnico"):
+    if ruolo[0][0] in ("admin", "user", "tecnico", "sysadmin", "netadmin", "soc_analyst"):
         connessione.close()
         raise ValueError("Non puoi eliminare un ruolo principale.")
 

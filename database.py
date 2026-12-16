@@ -51,11 +51,13 @@ def crea_tabelle() -> None:
     cursore.execute("INSERT OR IGNORE INTO ruoli (nome) VALUES (?)", ("admin",))
     cursore.execute("INSERT OR IGNORE INTO ruoli (nome) VALUES (?)", ("user",))
     cursore.execute("INSERT OR IGNORE INTO ruoli (nome) VALUES (?)", ("tecnico",))
+    cursore.execute("INSERT OR IGNORE INTO ruoli (nome) VALUES (?)", ("sysadmin",))
+    cursore.execute("INSERT OR IGNORE INTO ruoli (nome) VALUES (?)", ("netadmin",))
+    cursore.execute("INSERT OR IGNORE INTO ruoli (nome) VALUES (?)", ("soc_analyst",))
+
 
     connessione.commit()
     connessione.close()
 
 if __name__ == "__main__":
     crea_tabelle()
-
-

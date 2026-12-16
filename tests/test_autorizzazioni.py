@@ -1,6 +1,9 @@
 # Test automatici delle autorizzazioni e dei permessi degli utenti
 
 from menu import menu_admin, menu_tecnico, menu_user
+from menu import menu_sysadmin
+from menu import menu_netadmin
+from menu import menu_soc_analyst
 
 def test_admin_accesso_negato(capsys):
     menu_admin("user")
@@ -31,3 +34,18 @@ def test_user_accesso_admin_negato(capsys):
     menu_user("admin")
     messaggio = capsys.readouterr().out
     assert "Accesso riservato agli utenti." in messaggio
+
+def test_sysadmin_accesso_user_negato(capsys):
+    menu_sysadmin("user")
+    messaggio = capsys.readouterr().out
+    assert "Accesso riservato ai System Administrator." in messaggio
+
+def test_netadmin_accesso_user_negato(capsys):
+    menu_netadmin("user")
+    messaggio = capsys.readouterr().out
+    assert "Accesso riservato ai Network Administrator." in messaggio
+
+def test_soc_analyst_accesso_user_negato(capsys):
+    menu_soc_analyst("user")
+    messaggio = capsys.readouterr().out
+    assert "Accesso riservato ai SOC Analyst." in messaggio

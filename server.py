@@ -54,7 +54,7 @@ def mostra_server() -> list:
     cursore.execute("SELECT * FROM server")
     server = cursore.fetchall()
     connessione.close()
-    return server  
+    return server
 
 # Modifica di un server
 def modifica_server(id: int, nome: str, ip: str, sistema: str, stato: str) -> None:
@@ -161,5 +161,27 @@ def modifica_stato_server(id: int, stato: str) -> None:
     connessione.commit()
     connessione.close()
 
+def modifica_ip_server(id: int, ip:str) -> None:
+    """Modifica l'indirizzo IP di un server."""
+    if not ip.strip():
+        raise ValueError("L'indirizzo IP non può essere vuoto.")
+    try:
+        ip = str(ipaddress.ip_address(ip.strip()))
+    except ValueError:
+        raise ValueError("Indirizzo IP non valido.")
+    connessione = connetti()
+    cursore = connessione.cursor()
 
+    cursore.execute("SELECT id FROM server WHERE id = ?", (id,))
+    if not cursore.fetchall():
+        connessione.close()
+        raise ValueError("Server non trovato.")
 
+    cursore.execute("SELECT id FROM server WHERE ip = ? AND id != ?", (ip, id))
+    if cursore.fetchall():
+        connessione.close()
+        raise ValueError("Indirizzo IP già registrato.")
+
+    cursore.execute("Update server SET ip = ? WHERE id = ?", (ip, id))
+    connessione.commit()
+    connessione.close()

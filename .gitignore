@@ -2,3 +2,5 @@ archivio_server.db
 venv/
 __pycache__/
 .pytest_cache/
+.env
+archivio_server.db-*

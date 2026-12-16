@@ -3,7 +3,8 @@
 import pytest
 import database
 from server import aggiungi_server, cerca_server, mostra_server, modifica_server, modifica_stato_server, elimina_server
-
+from server import modifica_ip_server
+import server
 
 @pytest.fixture
 def database_test(tmp_path, monkeypatch):
@@ -64,3 +65,51 @@ def test_elimina_server(database_test):
     elimina_server(1)
     server = cerca_server("Labnet-Web")
     assert server == []
+
+def test_modifica_ip_server(database_test):
+    aggiungi_server("LABNET-TEST-01", "192.168.1.50", "Ubuntu Server", "Online")
+    modifica_ip_server(1, "192.168.1.60")
+    server = cerca_server("LABNET-TEST-01")
+    assert len(server) == 1
+    assert server[0][0] == 1
+    assert server[0][1] == "LABNET-TEST-01"
+    assert server[0][2] == "192.168.1.60"
+    assert server[0][3] == "Ubuntu Server"
+    assert server[0][4] == "Online"
+
+def test_modifica_ipv6_server(database_test):
+    aggiungi_server("LABNET-TEST-01", "192.168.1.50", "Ubuntu Server", "Online")
+    modifica_ip_server(1, "fd00:0:0::10")
+    server = cerca_server("LABNET-TEST-01")
+    assert len(server) == 1
+    assert server[0][0] == 1
+    assert server[0][1] == "LABNET-TEST-01"
+    assert server[0][2] == "fd00::10"
+    assert server[0][3] == "Ubuntu Server"
+    assert server[0][4] == "Online"
+
+def test_modifica_ip_duplicato(database_test):
+    aggiungi_server("LABNET-TEST-01", "192.168.1.10", "Ubuntu Server", "Online")
+    aggiungi_server("LABNET-DB-01", "192.168.1.20", "Debian", "Online")
+    with pytest.raises(ValueError):
+        modifica_ip_server(2, "192.168.1.10")
+        server = cerca_server("LABNET-DB-01")
+        assert server[0][2] == "192.168.1.20"
+
+def test_modifica_ip_non_valido(database_test):
+    aggiungi_server("LABNET-TEST-01", "192.168.1.50", "Ubuntu Server", "Online")
+    with pytest.raises(ValueError):
+        modifica_ip_server(1, "999.168.1.50")
+        server = cerca_server("LABNET-TEST-01")
+        assert server[0][2] == "192.168.1.50"
+
+def test_modifica_ip_vuoto(database_test):
+    aggiungi_server("LABNET-TEST-01", "192.168.1.50", "Ubuntu Server", "Online")
+    with pytest.raises(ValueError):
+        modifica_ip_server(1, "")
+        server = cerca_server("LABNET-TEST-01")
+        assert server[0][2] == "192.168.1.50"
+
+def test_modifica_ip_server_inesistente(database_test):
+    with pytest.raises(ValueError):
+        modifica_ip_server(99, "192.168.1.60")

@@ -134,6 +134,3 @@ def cerca_utente(email: str) -> list:
     utenti = cursore.fetchall()
     connessione.close()
     return utenti
-
-    
-

@@ -5,6 +5,7 @@ from getpass import getpass
 from utenti import accedi, aggiungi_utente, cerca_utente, elimina_utente, modifica_utente, mostra_utenti
 from ruoli import cerca_ruolo_id, aggiungi_ruolo, mostra_ruoli, modifica_ruolo, elimina_ruolo, cerca_ruolo
 from server import aggiungi_server, mostra_server, modifica_server, elimina_server, cerca_server, modifica_stato_server
+from server import modifica_ip_server
 
 def login() -> None:
     """Gestisce l'accesso degli utenti al gestionale."""
@@ -27,6 +28,12 @@ def login() -> None:
         menu_tecnico(ruolo)
     elif ruolo == "user":
         menu_user(ruolo)
+    elif ruolo == "sysadmin":
+        menu_sysadmin(ruolo)
+    elif ruolo == "netadmin":
+        menu_netadmin(ruolo)
+    elif ruolo == "soc_analyst":
+        menu_soc_analyst(ruolo)
     else:
         print("Ruolo non autorizzato. Accesso negato.")
 
@@ -206,7 +213,7 @@ def menu_server(ruolo: str) -> None:
                     for elemento in server:
                         print(f"ID: {elemento[0]} | Nome: {elemento[1]} | IP: {elemento[2]} | Sistema: {elemento[3]} | Stato: {elemento[4]}")
             elif scelta == "0":
-                break           
+                break
             else:
                 print("Scelta non valida. Riprova.")
         except ValueError as errore:
@@ -287,3 +294,140 @@ def menu_user(ruolo: str) -> None:
             print(f"Errore: {errore}")
         except sqlite3.Error:
             print("Errore durante l'operazione sul database.")
+
+def menu_sysadmin(ruolo: str) -> None:
+    """Gestisce il menu riservato ai System Administrator."""
+    if ruolo != "sysadmin":
+        print("Accesso riservato ai System Administrator.")
+        return
+    while True:
+        print("\n--- MENU SYSTEM ADMINISTRATOR ---")
+        print("1. Aggiungi server")
+        print("2. Visualizza server")
+        print("3. Modifica server")
+        print("4. Elimina server")
+        print("5. Cerca server")
+        print("6. Aggiorna stato operativo")
+        print("0. Esci")
+
+        scelta = input("Seleziona un'opzione: ")
+        try:
+            if scelta == "1":
+                nome = input("Inserisci il nome del server: ")
+                ip = input("Inserisci l'indirizzo IP del server: ")
+                sistema = input("Inserisci il sistema operativo del server: ")
+                stato = input("Inserisci lo stato operativo del server: ")
+                aggiungi_server(nome, ip, sistema, stato)
+                print("Server aggiunto con successo.")
+            elif scelta == "2":
+                server = mostra_server()
+                for s in server:
+                    print(f"ID: {s[0]} | Nome: {s[1]} | IP: {s[2]} | Sistema: {s[3]} | Stato: {s[4]}")
+            elif scelta == "3":
+                id = int(input("Inserisci l'ID del server da modificare: "))
+                nome = input("Inserisci il nuovo nome del server: ")
+                ip = input("Inserisci il nuovo indirizzo IP del server: ")
+                sistema = input("Inserisci il nuovo sistema operativo del server: ")
+                stato = input("Inserisci il nuovo stato operativo del server: ")
+                modifica_server(id, nome, ip, sistema, stato)
+                print("Server modificato con successo.")
+            elif scelta == "4":
+                id = int(input("Inserisci l'ID del server da eliminare: "))
+                elimina_server(id)
+                print("Server eliminato con successo.")
+            elif scelta == "5":
+                nome = input("Inserisci il nome del server da cercare: ")
+                server = cerca_server(nome)
+                if not server:
+                    print("Server non trovato.")
+                else:
+                    for s in server:
+                        print(f"ID: {s[0]} | Nome: {s[1]} | IP: {s[2]} | Sistema: {s[3]} | Stato: {s[4]}")
+            elif scelta == "6":
+                id = int(input("Inserisci l'ID del server: "))
+                stato = input("Inserisci il nuovo stato operativo: ")
+                modifica_stato_server(id, stato)
+                print("Stato del server aggiornato con successo.")
+            elif scelta == "0":
+                break
+            else:
+                print("Scelta non valida. Riprova.")
+        except ValueError as errore:
+            print(f"Errore: {errore}")
+        except sqlite3.Error as errore:
+            print(f"Errore del database: {errore}")
+
+def menu_netadmin(ruolo: str) -> None:
+    """Gestisce il menu riservato ai Network Administrator"""
+    if ruolo != "netadmin":
+        print("Accesso riservato ai Network Administrator.")
+        return
+    while True:
+        print("\n--- MENU NETWORK ADMINISTRATOR ---")
+        print("1. Visualizza server")
+        print("2. Cerca server")
+        print("3. Modifica indirizzo IP")
+        print("0. Esci")
+
+        scelta = input("Seleziona un'opzione: ")
+        try:
+            if scelta == "1":
+                server = mostra_server()
+                for s in server:
+                    print(f"ID: {s[0]} | Nome: {s[1]} | IP: {s[2]} | Sistema: {s[3]} | Stato: {s[4]}")
+            elif scelta == "2":
+                nome = input("Inserisci il nome del server da cercare: ")
+                server = cerca_server(nome)
+                if not server:
+                    print("Server non trovato.")
+                else:
+                    for s in server:
+                        print(f"ID: {s[0]} | Nome: {s[1]} | IP: {s[2]} | Sistema: {s[3]} | Stato: {s[4]}")
+            elif scelta == "3":
+                id = int(input("Inserisci l'ID del server: "))
+                ip = input("Inserisci il nuovo indirizzo IP del server: ")
+                modifica_ip_server(id,ip)
+                print("Indirizzo IP modificato con successo.")
+            elif scelta == "0":
+                break
+            else:
+                print("Scelta non valida. Riprova.")
+        except ValueError as errore:
+            print(f"Errore: {errore}")
+        except sqlite3.Error as errore:
+            print(f"Errore del database: {errore}")
+
+def menu_soc_analyst(ruolo: str) -> None:
+    if ruolo != "soc_analyst":
+        print("Accesso riservato ai SOC Analyst.")
+        return
+
+    while True:
+        print("\n--- MENU SOC ANALYST ---")
+        print("1. Visualizza server")
+        print("2. Cerca server")
+        print("0. Esci")
+
+        scelta = input("Seleziona un'opzione: ")
+
+        try:
+            if scelta == "1":
+                server = mostra_server()
+                for s in server:
+                    print(f"ID: {s[0]} | Nome: {s[1]} | IP: {s[2]} | Sistema: {s[3]} | Stato: {s[4]}")
+            elif scelta == "2":
+                nome = input("Inserisci il nome del server da cercare: ")
+                server = cerca_server(nome)
+                if not server:
+                    print("Server non trovato.")
+                else:
+                    for s in server:
+                        print(f"ID: {s[0]} | Nome: {s[1]} | IP: {s[2]} | Sistema: {s[3]} | Stato: {s[4]}")
+            elif scelta == "0":
+                break
+
+            else:
+                print("Scelta non valida. Riprova.")
+
+        except sqlite3.Error as errore:
+            print(f"Errore del database: {errore}")
