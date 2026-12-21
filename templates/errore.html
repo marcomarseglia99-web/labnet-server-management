@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titolo %}Labnet - Errore {{ codice }}{% endblock %}
+{% block contenuto %}
+    <h2>Errore {{ codice }}</h2>
+    <p class="messaggio errore">{{ messaggio }}</p>
+    {% if session.get("username") %}
+        <a href="{{ url_for('dashboard') }}">Torna alla dashboard</a>
+    {% else %}
+        <a href="{{ url_for('login') }}">Torna al login</a>
+    {% endif %}
+{% endblock %}

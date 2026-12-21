@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block titolo %}Labnet - Gestione utenti{% endblock %}
+{% block contenuto %}
+    <h2>Gestione utenti</h2>
+    <form action="{{ url_for('gestione_utenti') }}" method="GET" class="ricerca">
+        <label for="cerca_email">Cerca per email</label>
+        <input type="email" id="cerca_email" name="email" value="{{ email }}">
+        <button type="submit">Cerca</button>
+    </form>
+    <table class="tabella">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Ruolo</th>
+                <th>Azioni</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for utente in utenti %}
+                <tr>
+                    <td>{{ utente[0] }}</td>
+                    <td>{{ utente[1] }}</td>
+                    <td>{{ utente[2] }}</td>
+                    <td>
+                        {% for ruolo in ruoli %}
+                            {% if ruolo[0] == utente[3] %}
+                                {{ ruolo[1] }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>
+                        <details>
+                            <summary>Modifica</summary>
+                            <form action="{{ url_for('modifica_utente_web', id=utente[0]) }}" method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+                                <label for="username_{{ utente[0] }}">Username</label>
+                                <input type="text" id="username_{{ utente[0] }}" name="username" value="{{ utente[1] }}" required>
+                                <label for="email_{{ utente[0] }}">Email</label>
+                                <input type="email" id="email_{{ utente[0] }}" name="email" value="{{ utente[2] }}" required>
+                                <label for="ruolo_{{ utente[0] }}">Ruolo</label>
+                                <select id="ruolo_{{ utente[0] }}" name="ruolo_id" required>
+                                    {% for ruolo in ruoli %}
+                                        <option value="{{ ruolo[0] }}" {% if ruolo[0] == utente[3] %}selected{% endif %}>{{ ruolo[1] }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit">Salva modifiche</button>
+                            </form>
+                        </details>
+                        <form action="{{ url_for('elimina_utente_web', id=utente[0]) }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+                            <button type="submit" class="elimina">Elimina</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5">Nessun utente trovato.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <h3>Aggiungi utente</h3>
+    <form action="{{ url_for('aggiungi_utente_web') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        <label for="nuovo_username">Username</label>
+        <input type="text" id="nuovo_username" name="username" required>
+        <label for="nuova_email">Email</label>
+        <input type="email" id="nuova_email" name="email" required>
+        <label for="nuova_password">Password</label>
+        <input type="password" id="nuova_password" name="password" required>
+        <label for="nuovo_ruolo">Ruolo</label>
+        <select id="nuovo_ruolo" name="ruolo_id" required>
+            <option value="" disabled selected>Seleziona un ruolo</option>
+            {% for ruolo in ruoli %}
+                <option value="{{ ruolo[0] }}">{{ ruolo[1] }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Aggiungi utente</button>
+    </form>
+{% endblock %}

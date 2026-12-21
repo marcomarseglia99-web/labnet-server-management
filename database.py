@@ -47,6 +47,18 @@ def crea_tabelle() -> None:
         )
     """)
 
+    # Creazione tabella audit_log
+    cursore.execute("""
+        CREATE TABLE IF NOT EXISTS audit_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            utente TEXT NOT NULL,
+            ruolo TEXT NOT NULL,
+            azione TEXT NOT NULL,
+            dettagli TEXT NOT NULL,
+            esito TEXT NOT NULL,
+            data_ora TEXT NOT NULL
+        )
+    """)
     # INSERIMENTO RUOLI
     cursore.execute("INSERT OR IGNORE INTO ruoli (nome) VALUES (?)", ("admin",))
     cursore.execute("INSERT OR IGNORE INTO ruoli (nome) VALUES (?)", ("user",))

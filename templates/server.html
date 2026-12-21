@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block titolo %}Labnet - Gestione server{% endblock %}
+{% block contenuto %}
+    <h2>Gestione server</h2>
+
+    <form action="{{ url_for('gestione_server') }}" method="GET" class="ricerca">
+        <label for="cerca_server">Cerca per nome</label>
+        <input type="text" id="cerca_server" name="nome" value="{{ nome }}">
+        <button type="submit">Cerca</button>
+    </form>
+    <table class="tabella">
+        <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Nome</th>
+                <th scope="col">Indirizzo IP</th>
+                <th scope="col">Sistema operativo</th>
+                <th scope="col">Stato</th>
+                <th scope="col">Azioni</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for macchina in server %}
+                <tr>
+                    <td>{{ macchina[0] }}</td>
+                    <td>{{ macchina[1] }}</td>
+                    <td>{{ macchina[2] }}</td>
+                    <td>{{ macchina[3] }}</td>
+                    <td>{{ macchina[4] }}</td>
+                    <td>
+                        {% if session.get("ruolo") in ("admin", "sysadmin") %}
+                            <details>
+                                <summary>Modifica server</summary>
+                                <form action="{{ url_for('modifica_server_web', id=macchina[0]) }}" method="POST">
+                                    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+                                    <label for="nome_{{ macchina[0] }}">Nome</label>
+                                    <input type="text" id="nome_{{ macchina[0] }}" name="nome" value="{{ macchina[1] }}" required>
+                                    <label for="ip_completo_{{ macchina[0] }}">Indirizzo IP</label>
+                                    <input type="text" id="ip_completo_{{ macchina[0] }}" name="ip" value="{{ macchina[2] }}" required>
+                                    <label for="sistema_{{ macchina[0] }}">Sistema operativo</label>
+                                    <input type="text" id="sistema_{{ macchina[0] }}" name="sistema" value="{{ macchina[3] }}" required>
+                                    <label for="stato_completo_{{ macchina[0] }}">Stato</label>
+                                     <select id="stato_completo_{{ macchina[0] }}" name="stato" required>
+                                        <option value="Online" {% if macchina[4] == "Online" %}selected{% endif %}>Online</option>
+                                        <option value="Offline" {% if macchina[4] == "Offline" %}selected{% endif %}>Offline</option>
+                                        <option value="Maintenance" {% if macchina[4] == "Maintenance" %}selected{% endif %}>Maintenance</option>
+                                    </select>
+                                    <button type="submit">Salva modifiche</button>
+                                </form>
+                            </details>
+                            <form action="{{ url_for('elimina_server_web', id=macchina[0]) }}" method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+                                <button type="submit" class="elimina">Elimina</button>
+                            </form>
+                        {% endif %}
+                        {% if session.get("ruolo") in ("admin", "sysadmin", "tecnico") %}
+                            <details>
+                                <summary>Modifica stato</summary>
+                                <form action="{{ url_for('modifica_stato_server_web', id=macchina[0]) }}" method="POST">
+                                    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+                                    <label for="stato_{{ macchina[0] }}">Stato</label>
+                                    <select id="stato_{{ macchina[0] }}" name="stato" required>
+                                        <option value="Online" {% if macchina[4] == "Online" %}selected{% endif %}>Online</option>
+                                        <option value="Offline" {% if macchina[4] == "Offline" %}selected{% endif %}>Offline</option>
+                                        <option value="Maintenance" {% if macchina[4] == "Maintenance" %}selected{% endif %}>Maintenance</option>
+                                    </select>
+                                    <button type="submit">Salva stato</button>
+                                </form>
+                            </details>
+                        {% endif %}
+                        {% if session.get("ruolo") in ("admin", "sysadmin", "netadmin") %}
+                            <details>
+                                <summary>Modifica IP</summary>
+                                <form action="{{ url_for('modifica_ip_server_web', id=macchina[0]) }}" method="POST">
+                                    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+                                    <label for="ip_{{ macchina[0] }}">Indirizzo IP</label>
+                                    <input type="text" id="ip_{{ macchina[0] }}" name="ip" value="{{ macchina[2] }}" required>
+                                    <button type="submit">Salva IP</button>
+                                </form>
+                            </details>
+                        {% endif %}
+                        {% if session.get("ruolo") in ("user", "soc_analyst") %}
+                            Sola lettura
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6">Nessun server trovato.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if session.get("ruolo") in ("admin", "sysadmin") %}
+        <h3>Aggiungi server</h3>
+        <form action="{{ url_for('aggiungi_server_web') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+            <label for="nuovo_nome">Nome</label>
+            <input type="text" id="nuovo_nome" name="nome" required>
+            <label for="nuovo_ip">Indirizzo IP</label>
+            <input type="text" id="nuovo_ip" name="ip" required>
+            <label for="nuovo_sistema">Sistema operativo</label>
+            <input type="text" id="nuovo_sistema" name="sistema" required>
+            <label for="nuovo_stato">Stato</label>
+            <select id="nuovo_stato" name="stato" required>
+                <option value="Online">Online</option>
+                <option value="Offline">Offline</option>
+                <option value="Maintenance">Maintenance</option>
+            </select>
+            <button type="submit">Aggiungi server</button>
+        </form>
+    {% endif %}
+{% endblock %}

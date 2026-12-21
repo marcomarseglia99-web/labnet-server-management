@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titolo %}Labnet - Gestionale Server{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Labnet</h1>
+        {% if session.get("username") %}
+            <nav>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                {% if session.get("ruolo") == "admin" %}
+                    <a href="{{ url_for('gestione_utenti') }}">Utenti</a>
+                    <a href="{{ url_for('gestione_ruoli') }}">Ruoli</a>
+                {% endif %}
+                <a href="{{ url_for('gestione_server') }}">Server</a>
+                {% if session.get("ruolo") in ("admin", "sysadmin", "netadmin", "soc_analyst") %}
+                    <a href="{{ url_for('gestione_audit_log') }}">Audit Log</a>
+                {% endif %}
+            </nav>
+            <div class="utente">
+                <span>{{ session["username"] }} ({{ session["ruolo"] }})</span>
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+                    <button type="submit">Esci</button>
+                </form>
+            </div>
+        {% endif %}
+    </header>
+
+    <main>
+        {% with messaggi = get_flashed_messages(with_categories=true) %}
+            {% for categoria, messaggio in messaggi %}
+                <p class="messaggio {{ categoria }}" role="status">{{ messaggio }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        {% block contenuto %}
+        {% endblock %}
+    </main>
+</body>
+</html>
