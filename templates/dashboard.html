@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titolo %}Labnet - Dashboard{% endblock %}
+{% block contenuto %}
+    <h2>Dashboard infrastruttura</h2>
+    <div class="statistiche">
+        <div class="scheda totale">
+            <h3>Totale server</h3>
+            <p>{{ totale_server }}</p>
+        </div>
+        <div class="scheda online">
+            <h3>Server online</h3>
+            <p>{{ online }}</p>
+        </div>
+        <div class="scheda offline">
+            <h3>Server offline</h3>
+            <p>{{ offline }}</p>
+        </div>
+        <div class="scheda manutenzione">
+            <h3>Server in manutenzione</h3>
+            <p>{{ manutenzione }}</p>
+        </div>
+        <div class="scheda altri">
+            <h3>Altri stati</h3>
+            <p>{{ altri }}</p>
+        </div>
+    </div>
+{% endblock %}

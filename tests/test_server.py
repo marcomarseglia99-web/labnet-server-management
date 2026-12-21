@@ -93,22 +93,22 @@ def test_modifica_ip_duplicato(database_test):
     aggiungi_server("LABNET-DB-01", "192.168.1.20", "Debian", "Online")
     with pytest.raises(ValueError):
         modifica_ip_server(2, "192.168.1.10")
-        server = cerca_server("LABNET-DB-01")
-        assert server[0][2] == "192.168.1.20"
+    server = cerca_server("LABNET-DB-01")
+    assert server[0][2] == "192.168.1.20"
 
 def test_modifica_ip_non_valido(database_test):
     aggiungi_server("LABNET-TEST-01", "192.168.1.50", "Ubuntu Server", "Online")
     with pytest.raises(ValueError):
         modifica_ip_server(1, "999.168.1.50")
-        server = cerca_server("LABNET-TEST-01")
-        assert server[0][2] == "192.168.1.50"
+    server = cerca_server("LABNET-TEST-01")
+    assert server[0][2] == "192.168.1.50"
 
 def test_modifica_ip_vuoto(database_test):
     aggiungi_server("LABNET-TEST-01", "192.168.1.50", "Ubuntu Server", "Online")
     with pytest.raises(ValueError):
         modifica_ip_server(1, "")
-        server = cerca_server("LABNET-TEST-01")
-        assert server[0][2] == "192.168.1.50"
+    server = cerca_server("LABNET-TEST-01")
+    assert server[0][2] == "192.168.1.50"
 
 def test_modifica_ip_server_inesistente(database_test):
     with pytest.raises(ValueError):

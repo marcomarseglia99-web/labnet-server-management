@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titolo %}Labnet - Audit Log{% endblock %}
+{% block contenuto %}
+    <h2>Audit Log</h2>
+
+    <table class="tabella">
+        <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Data e ora</th>
+                <th scope="col">Utente</th>
+                <th scope="col">Ruolo</th>
+                <th scope="col">Azione</th>
+                <th scope="col">Dettagli</th>
+                <th scope="col">Esito</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for evento in eventi %}
+                <tr>
+                    <td>{{ evento[0] }}</td>
+                    <td>{{ evento[6] }}</td>
+                    <td>{{ evento[1] }}</td>
+                    <td>{{ evento[2] }}</td>
+                    <td>{{ evento[3] }}</td>
+                    <td>{{ evento[4] }}</td>
+                    <td>{{ evento[5] }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="7">Nessun evento registrato.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

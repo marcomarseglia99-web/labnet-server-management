@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titolo %}Labnet - Gestione ruoli{% endblock %}
+{% block contenuto %}
+    <h2>Gestione ruoli</h2>
+
+    <form action="{{ url_for('gestione_ruoli') }}" method="GET" class="ricerca">
+        <label for="cerca_ruolo">Cerca per nome</label>
+        <input type="text" id="cerca_ruolo" name="nome" value="{{ nome }}">
+        <button type="submit">Cerca</button>
+    </form>
+
+    <table class="tabella">
+        <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Ruolo</th>
+                <th scope="col">Azioni</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ruolo in ruoli %}
+                <tr>
+                    <td>{{ ruolo[0] }}</td>
+                    <td>{{ ruolo[1] }}</td>
+                    <td>
+                        {% if ruolo[1] not in ("admin", "user", "tecnico", "sysadmin", "netadmin", "soc_analyst") %}
+                            <details>
+                                <summary>Modifica</summary>
+                                <form action="{{ url_for('modifica_ruolo_web', id=ruolo[0]) }}" method="POST">
+                                    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+                                    <label for="ruolo_{{ ruolo[0] }}">Nome del ruolo</label>
+                                    <input type="text" id="ruolo_{{ ruolo[0] }}" name="nome" value="{{ ruolo[1] }}" required>
+                                    <button type="submit">Salva modifiche</button>
+                                </form>
+                            </details>
+                            <form action="{{ url_for('elimina_ruolo_web', id=ruolo[0]) }}" method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+                                <button type="submit" class="elimina">Elimina</button>
+                            </form>
+                        {% else %}
+                            Ruolo di sistema
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3">Nessun ruolo trovato.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h3>Aggiungi ruolo</h3>
+    <form action="{{ url_for('aggiungi_ruolo_web') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        <label for="nuovo_ruolo">Nome del ruolo</label>
+        <input type="text" id="nuovo_ruolo" name="nome" required>
+        <button type="submit">Aggiungi ruolo</button>
+    </form>
+{% endblock %}
